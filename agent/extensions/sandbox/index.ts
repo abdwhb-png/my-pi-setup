@@ -792,6 +792,9 @@ export function createSandboxExtension(
     pi: ExtensionAPI,
     options: SandboxExtensionOptions = {},
 ) {
+    pi.on("resources_discover", () => ({
+        skillPaths: [join(import.meta.dir, "skills", "pi-sandbox", "SKILL.md")],
+    }));
     const runtimeOwner = Symbol("sandbox-extension-owner");
     const manualCommands = createSandboxCommandRunner(pi);
     const createConfiguredService = (config: SandboxConfig) =>

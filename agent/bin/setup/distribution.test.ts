@@ -63,6 +63,9 @@ test('versioned roles and new files under portable roots are distribution code',
     expect(allowedCodePath('agent/extensions/fixture/new/resource.txt')).toBe(
         true,
     );
+    expect(
+        allowedCodePath('agent/extensions/sandbox/skills/pi-sandbox/SKILL.md'),
+    ).toBe(true);
 });
 
 test('machine authority and development exclusions have explicit dispositions', () => {

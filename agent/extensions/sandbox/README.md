@@ -2,6 +2,8 @@
 
 Sandbox runs shell commands and Think-in-Code through Zerobox on Linux and WSL2 x86_64. The shell starts with a private runtime, the configured project permissions, closed external network access, and private temporary storage. It does not inherit host directories, environment variables, or PATH entries.
 
+The bundled `pi-sandbox` skill guides project work inside the sandbox, including host-service addresses, tool access and failure diagnosis. The extension supplies it through Pi's public resource discovery API; use `/skill:pi-sandbox` to load it. Run `/reload` or restart Pi after adding or updating the skill. No separate skill installation or configuration entry is needed.
+
 ## Configuration
 
 Use exactly two active configuration locations:
