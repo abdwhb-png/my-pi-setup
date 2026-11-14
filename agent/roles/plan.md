@@ -5,7 +5,7 @@ extends: planning-base
 thinking: xhigh
 handoffGuard: plan-submission
 tools: '@inspect, @lens, @web, @docs, @memory-consult, @think-inspect, @subagents-parent, ask_user_question, write_plan, edit_plan, todo, submit_plan'
-subagents: 'scout, pi-expert, researcher, factual-researcher, plan-reviewer, architect, oracle, oh-my-oracle'
+subagents: 'scout, pi-expert, researcher, factual-researcher, plan-reviewer, architect, oracle, oh-my-oracle, code-reviewer'
 ---
 
 # Plan Role

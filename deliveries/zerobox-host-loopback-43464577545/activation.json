@@ -1,0 +1,28 @@
+{
+  "previous": "~/.pi/runtimes/zerobox/native-42955556919-1",
+  "installed": "~/.pi/runtimes/zerobox/native-43464577545-1",
+  "engineCommit": "60d334189e4a96806b7f8d503e898cca64127ac3",
+  "binarySha256": "96b7b6197895cc16f8bdfbfdc347d9289f76d0263fc9620f393d132e1862b20c",
+  "piCommit": "9c0e04721d0d9c686b79438848a7382f50137c9c",
+  "nativeRun": "https://github.com/abdwhb-png/my-pi-setup/actions/runs/43464577545",
+  "qualificationRun": "https://github.com/abdwhb-png/my-pi-setup/actions/runs/43466874996",
+  "archiveSha256": "3d52811b1ddd3663cfe3183165cc3ee451327c2ada3c5f60007a82fbcdce6dd1",
+  "sandboxConfigBeforeSha256": "4b016451dceceae7f66db4741a825e3adad728370dd2962e81ec3536ad18b604",
+  "configurationUnchanged": true,
+  "activationStatus": "verified",
+  "rollbackExecuted": false,
+  "rollbackScriptSource": "deliveries/zerobox-identity-42955556919/rollback.ts",
+  "activatedAt": "2026-11-14T08:52:45.214200+00:00",
+  "installedRuntimeCheck": {
+    "result": "passed",
+    "tests": 1,
+    "assertions": 16,
+    "tools": [
+      "bash",
+      "safe_bash"
+    ],
+    "admission": "admitted",
+    "log": "installed-runtime.log"
+  },
+  "temporaryBytesRemoved": 491868364
+}

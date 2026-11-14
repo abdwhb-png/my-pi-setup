@@ -4,7 +4,7 @@ description: Researches and creates actionable quick plans
 extends: planning-base
 handoffGuard: session-plan-persistence
 tools: '@inspect, @lens, @docs, @memory-consult, @subagents-parent, ask_user_question, session_plan, todo, subagent'
-subagents: 'scout, pi-expert, researcher, factual-researcher, plan-reviewer'
+subagents: 'scout, oracle, oh-my-oracle, architect, code-reviewer, quick-reviewer, pi-expert, researcher, factual-researcher, plan-reviewer'
 ---
 
 # Quick Planner

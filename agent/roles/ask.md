@@ -2,7 +2,7 @@
 name: ask
 description: Answers questions without making changes
 tools: '@inspect, @lens, @web, @docs, @memory-consult, @think-inspect, @subagents-parent, ask_user_question'
-subagents: 'scout, pi-expert, researcher, factual-researcher, videographer'
+subagents: 'scout, oracle, oh-my-oracle, architect, code-reviewer, quick-reviewer, pi-expert, researcher, factual-researcher, videographer'
 ---
 
 # Ask Role
