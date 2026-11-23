@@ -9,9 +9,9 @@ The original fork history is preserved at `https://github.com/abdwhb-png/pi-code
 
 OpenAI Codex native remote compaction integrated into Pi's existing compaction lifecycle.
 
-## Why automatic compaction is enabled by default
+## Automatic compaction ownership
 
-Pi now checks for threshold compaction between tool execution and the next assistant response. The extension's additional 90% threshold remains an earlier local policy, not a workaround for a missing Pi between-turn check. Pi's own threshold uses `contextWindow - reserveTokens`; both paths enter Pi's compaction lifecycle and use this extension for Codex's remote checkpoint.
+Pi checks for threshold compaction between tool execution and the next assistant response. Pi owns the threshold, overflow recovery, cancellation, and continuation; this extension supplies Codex's remote checkpoint through `session_before_compact`. There is no separate extension threshold, agent interruption, or synthetic user continuation message. This preserves active workflows such as `pi-goal-x`, which treats an agent abort as a user pause.
 
 ## Why compaction uses Pi's lifecycle
 
@@ -21,7 +21,7 @@ The published extension previously compacted only the provider payload and store
 
 When the active model uses `openai-codex/openai-codex-responses`, the extension intercepts Pi's manual, threshold, and overflow compaction events. It sends the finalized Responses history to the normal Codex endpoint with a trailing `compaction_trigger`, stores the returned opaque `compaction` item inside Pi's real compaction entry, and lets Pi rebuild the active transcript from that boundary.
 
-During a tool-driven run, the extension checks Pi's reported context usage after each completed turn. At 90%, it aborts before the next provider request. Once the agent settles, it invokes Pi's normal compaction lifecycle. After successful compaction it sends a visible user continuation message. If Pi's own threshold or overflow compaction runs first, the extension uses that result instead of compacting twice.
+During a tool-driven run, Pi checks its threshold before the next assistant request and continues the existing run after compaction. A completed assistant response remains completed; this extension does not start another turn. Autonomous workflow extensions retain ownership of any subsequent continuation.
 
 Pi requires compaction events to store a summary string, so they receive a short local checkpoint marker. The marker is filtered from provider context and is never sent to OpenAI. Overflow recovery remains owned by Pi.
 
@@ -41,16 +41,20 @@ Compaction is fail-closed. If a native request fails, Pi's compaction is cancell
 
 ## Configuration
 
-Mid-run compaction is enabled at 90% by default:
+Configure automatic compaction in Pi's `~/.pi/agent/settings.json` or project-local `.pi/settings.json`, using the existing `compaction` settings:
 
 ```json
 {
-  "autoCompact": true,
-  "thresholdRatio": 0.9
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 16384
+  }
 }
 ```
 
-Save this as `~/.pi/agent/config/pi-codex-compaction.json` or project-local `.pi/config/pi-codex-compaction.json`. Project configuration takes precedence. `thresholdRatio` must be greater than 0 and less than 1. Pi's `compaction.reserveTokens` setting still controls Pi's own threshold compaction.
+Pi compacts when estimated context tokens exceed `contextWindow - reserveTokens`. Set `reserveTokens` to the desired headroom; for a model with a 100,000-token context window, a 10,000-token reserve triggers above 90,000 tokens. Use `compaction.modelOverrides["provider/model-id"].reserveTokens` for model-specific headroom without changing other models. Setting `compaction.enabled` to `false` disables automatic compaction; `/compact` remains available.
+
+The former `autoCompact` and `thresholdRatio` options in global or project `config/pi-codex-compaction.json` are retired and no longer read. Move any intended threshold or enable/disable preference to Pi's settings; existing files are not deleted or rewritten. Without explicit native settings, Pi's defaults apply. Reload the extension with `/reload` to remove old handlers from an open session; restart Pi after editing its settings file.
 
 ## Data handling
 
@@ -62,7 +66,7 @@ Native checkpoints are model-specific. Switch back to the model that created the
 
 Pi does not expose a finalized provider payload during `session_before_compact`. The extension uses Pi's public Codex-compatible Responses conversion and combines it with the latest observed request shape to construct the compaction request. Extensions loaded later that independently rewrite provider payloads can therefore create order-dependent behavior.
 
-Mid-run compaction uses `ctx.abort()` because Pi does not yet expose a supported way for extensions to stop cleanly between tool turns. The abort happens only after `turn_end`, when tool results are finalized, but it remains a temporary compatibility path until Pi supports turn-boundary compaction directly.
+This integration requires the installed Pi runtime's native compaction check between tool turns. It does not emulate that lifecycle on older runtimes.
 
 ## Tool declarations and existing checkpoints
 
@@ -75,3 +79,5 @@ Historical snapshots may contain `@group` configuration placeholders. Replay exc
 ## Validation
 
 From `agent/`, run `bun test --isolate extensions/pi-codex-compaction/`. The `checkpoint-transport.test.ts` regression loads only this extension through the Pi test harness and captures the serialized Codex HTTP request with a fake fetch. It checks checkpoint replay, grammar tools, historical aliases, and tool changes after a role switch without other extensions or network calls. Multi-extension request-hook compatibility is covered separately under `extensions/__tests__/integration/`.
+
+Run `bun test --isolate extensions/__tests__/integration/codex-compaction-lifecycle.integration.test.ts` for the real Pi tool loop, threshold and manual compaction, disabled automatic compaction, remote failure, and user interruption. Add `PI_GOAL_INTEGRATION=1` to exercise the installed `pi-goal-x` package's declared public entrypoint as well. The optional check requires that package under the managed npm root, uses temporary goal/configuration state, and checks that compaction leaves the goal active while an explicit pause still works. All model responses and remote checkpoint responses are offline fixtures; these tests do not verify live OpenAI connectivity.

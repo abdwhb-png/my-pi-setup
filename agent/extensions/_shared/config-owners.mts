@@ -35,10 +35,6 @@ export const CONFIG_OWNERS = {
         file: 'package-finalizer.json',
         settingsKey: 'packageLifecycleTrust',
     },
-    codexCompaction: {
-        file: 'pi-codex-compaction.json',
-        legacyFile: 'pi-codex-compaction.json',
-    },
     dangerousMode: {
         file: 'pi-dangerous-mode.json',
         legacyFile: 'pi-dangerous-mode.json',
