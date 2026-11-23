@@ -41,6 +41,7 @@ import {
     writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
     withFileMutationQueue,
     type ExtensionAPI,
@@ -793,7 +794,14 @@ export function createSandboxExtension(
     options: SandboxExtensionOptions = {},
 ) {
     pi.on("resources_discover", () => ({
-        skillPaths: [join(import.meta.dir, "skills", "pi-sandbox", "SKILL.md")],
+        skillPaths: [
+            join(
+                dirname(fileURLToPath(import.meta.url)),
+                "skills",
+                "pi-sandbox",
+                "SKILL.md",
+            ),
+        ],
     }));
     const runtimeOwner = Symbol("sandbox-extension-owner");
     const manualCommands = createSandboxCommandRunner(pi);

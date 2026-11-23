@@ -2,7 +2,6 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { isolateSkillHome } from "../_shared/testing/skill-home.ts";
 
 const cleanup: Array<() => void | Promise<void>> = [];
@@ -10,7 +9,7 @@ afterEach(async () => {
     for (const dispose of cleanup.splice(0).reverse()) await dispose();
 });
 
-test("Pi discovers the sandbox skill once across reloads and only while its extension is loaded", async () => {
+test("Pi discovers the sandbox skill through Jiti once across reloads and only while its extension is loaded", async () => {
     const root = await mkdtemp(join(tmpdir(), "sandbox-skill-"));
     cleanup.push(() => rm(root, { recursive: true, force: true }));
     const previousAgentDir = process.env.PI_CODING_AGENT_DIR;
@@ -22,7 +21,6 @@ test("Pi discovers the sandbox skill once across reloads and only while its exte
     await isolateSkillHome(root, cleanup);
 
     const { createTestSession } = await import("@abdwhb-png/pi-test-harness");
-    const { createSandboxExtension } = await import("./index.ts");
     const { localMachineId } = await import("./capabilities/authority.ts");
     await mkdir(join(root, "config"));
     await writeFile(
@@ -35,14 +33,10 @@ test("Pi discovers the sandbox skill once across reloads and only while its exte
         { mode: 0o600 },
     );
 
-    // Skill guidance must remain available when the external engine is missing.
+    // Load the real entrypoint through Jiti; the isolated home has no engine.
     const session = await createTestSession({
         cwd: root,
-        extensionFactories: [
-            (pi: ExtensionAPI) => createSandboxExtension(pi, {
-                zeroboxBackend: { binaryPath: join(root, "missing-zerobox") },
-            }),
-        ],
+        extensions: [resolve(import.meta.dir, "index.ts")],
     });
     cleanup.push(() => session.close());
 

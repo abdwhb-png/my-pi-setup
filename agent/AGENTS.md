@@ -5,22 +5,29 @@
 - Highly believe that token-maxing is not the right way to use ai so systems must be deterministic as much as possible and have llm behave deterministically. One should not be tied to a single provider but route models for the right task.
 - 100% anti ai code slop and subscribe to Dex Horthy (Hymanlayer's CEO): "AI code slop is a compounding threat that quietly rots codebases, upstream design plans and verification gates to preserve software architecture must be enforced".
 
-## Test-driven development
+## Outcome notifications
 
-- For every production behavior change, bug fix, domain rule, or workflow transition, follow RED → GREEN → REFACTOR and use the `tdd` skill when it is available.
-- Choose the test surface with a two-tier rule: start at the integration boundary where real internal collaborators interact for workflows and multi-step features (asserting the complete caller-visible outcome, state transitions, and side effects), and drop down to a narrow module interface only for combinatorial or pure logic (parsers, state machines, boundary math, branching validation).
-- Write one minimal test at the selected boundary, run it, and confirm that it fails for the intended missing or incorrect behavior before changing production code.
-- Implement only what the failing test requires. Import the real production module, mock only external or nondeterministic boundaries, and never weaken a correct assertion to obtain green.
-- Keep one test per distinct regression: cover the primary workflow outcome, edge cases, invalid inputs, and failure/rollback branches, then prune redundant pass-through micro-tests and duplicate input permutations during REFACTOR once a higher-level integration test covers the same failure mode.
-- For performance, resource usage, caching, live external protocols, or visual UI changes, pair a focused behavioral regression test with reproducible before-and-after real-data measurements or live runtime verification instead of manufacturing synthetic spy-count or fake-timer unit tests.
-- Documentation-only changes do not require a failing test. For configuration, tooling, generated code, or a change that cannot feasibly begin with an automated failing test, use the smallest executable before-and-after validation or obtain explicit approval for the exception.
-- **TDD Anti-Patterns (prohibited)**:
-  1. **Copy-pasting source functions into test files** — Tests must import the real module. Copies do not catch import errors, missing dependencies, or divergence.
-  2. **Skipping TDD because "the environment makes testing hard"** — If the env blocks imports, mock the blockers, don't bypass them.
-  3. **Pass-through unit test slop or unintegrated helper tests** — Do not mock internal collaborators just to assert that one internal function called another, do not write isolated unit tests for pass-through functions already covered by an integration test, and never test pure helpers without at least one test that imports and exercises the consuming module.
-  4. **Shallow happy-path-only integration tests** — Do not treat a smoke check (`status === 200` or "did not throw") as sufficient integration coverage; assert the full persisted/returned effect and explicitly test boundaries and failure states.
-  5. **Detaching methods from class instances** (`const f = obj.method; f()`) — In TypeScript, class methods lose `this` when detached. Always call methods directly (`obj.method()`) or use arrow-function class fields. Tests must explicitly verify this pattern if a public API returns a method reference.
-  6. **Masking edge cases or silent error suppression** — Tests must assert on explicit boundaries and error states. Code must never silently swallow failures or hide broken contracts under generic fallbacks.
+- Load and follow the shared `notify-me` skill for important task outcomes and blockers requiring user action, regardless of harness or interface. Reuse the machine-local notification configuration and a stable project/event/outcome key across sessions; the skill owns delivery conditions, receipts and recovery.
+
+## Testing and TDD
+
+- For every production behavior change, bug fix, domain rule, workflow transition, or behavior-preserving refactor, load and follow the `tdd` skill when it is available.
+- Select the workflow deterministically based on whether the owning contract and boundary already exist:
+  - **Bug fixes (test-first / `RED → GREEN`):** Write a failing test at the owning boundary that reproduces the defect and confirm it fails for that bug before fixing it.
+  - **Known contracts, domain rules, and pure logic (test-first / `RED → GREEN`):** For parsers, state machines, boundary math, validation rules, and features with a defined interface, write failing tests for the required behaviors before implementing, then make them pass and refactor.
+  - **New multi-layer workflows without an existing seam (seam-first + falsification):** When the owning boundary and real internal collaborators do not exist yet, establish them first without introducing internal mocks, then write tests at that boundary covering all required behaviors and run one concrete falsification check per guarded failure-mode group (2–4 targeted temporary mutations or reverts) to verify the tests fail when behavior breaks.
+  - **Behavior-preserving refactors (characterization-first):** Run or probe the existing implementation first and derive expectations (ordering, tie-breaking, edge defaults) from its observed output rather than predicting them; lock that behavior in passing characterization tests at the owning boundary, then refactor while keeping them green.
+- Choose the test surface with a two-tier rule: start at the integration boundary where real internal collaborators interact for workflows and multi-step features (asserting the complete caller-visible outcome, state transitions, and side effects), and drop down to a narrow module interface only for combinatorial or pure logic.
+- Cover every distinct requested behavior, state transition, side effect, boundary condition, and error/rollback branch using **one representative case per equivalence class or validation guard**—do not stack multiple invalid values that trigger the same rule. For money, time, pagination, or other numeric calculations, always include an independently derived rounding, half-step, or overflow boundary case instead of relying only on clean whole-number inputs.
+- For performance, resource usage, caching, live external protocols, or visual UI changes, pair a focused behavioral regression test with reproducible before-and-after real-data measurements or live runtime verification instead of synthetic spy-count or fake-timer unit tests.
+- Documentation-only changes do not require tests. For configuration, tooling, or generated code, use the smallest executable before-and-after validation.
+- **Testing Anti-Patterns (prohibited)**:
+  1. **Copy-pasting source functions into test files** — Always import and execute the real production module.
+  2. **Mocking internal collaborators** — Mock only external, slow, destructive, or nondeterministic boundaries; never assert that one internal function merely called another.
+  3. **Pass-through unit slop or unintegrated helper tests** — Do not add unit tests for pass-through layers already exercised by an integration test, and never test pure helpers without exercising the consuming module.
+  4. **Shallow happy-path-only integration tests** — Do not stop at `status === 200` or "did not throw"; assert persisted state, returned effects, and failure branches.
+  5. **Detaching methods from class instances** (`const f = obj.method; f()`) — In TypeScript, call methods directly or use arrow-function class fields; test this explicitly if a public API returns a method reference.
+  6. **Weakening assertions or masking failures** — Never loosen a valid assertion to get green, and never hide broken contracts behind silent fallbacks.
 
 ## Validation and completion
 
@@ -44,6 +51,11 @@ Use the cheapest executable check that can falsify the current hypothesis. Fast 
 - Detect the established package manager and safety configuration from repository files. Use its install command instead of manually editing a dependency manifest.
 - Verify the exact package and version before a networked dependency change. Do not bypass required supply-chain controls or install through an unsupported path without explicit user approval.
 
+## Git branches and worktrees
+
+- Prefer the primary checkout. Verify the branch before editing; create extra branches or worktrees only for a concrete task requirement.
+- Remove task-owned temporary worktrees when no longer needed and merged local branches after integration. Return an idle, clean primary checkout to its default branch; identify any retained workspace and why.
+
 ## Delegation
 
 Delegation is valuable when it reduces uncertainty or parallelizes substantial work, but unnecessary delegation adds coordination cost. Choose a specialist agent based on the work, keep its scope explicit, and treat only its final report as a completed result. Prevent organizational distortion across handoffs by carrying explicit intent, constraints, and success criteria intact.
@@ -51,6 +63,8 @@ Delegation is valuable when it reduces uncertainty or parallelizes substantial w
 - Work directly by default. Delegate only substantial exploration or research, work that materially benefits from parallelism, or work the user explicitly asks to delegate.
 - Do not delegate work that can be completed with a small number of direct file reads, searches, or MCP calls.
 - Without explicit authorization, launch at most one exploration or research subagent per request; do not delegate implementation or review.
+- Before every delegation, resolve the harness/provider, concrete model and supported reasoning effort from the task, explicit user/project preferences and current capabilities. Select a lightweight model with low effort for well-understood bounded work; retain a specialist or stronger profile when an explicit requirement or the task's risk warrants it. A role name or inherited supervisor settings do not establish that selection.
+- Apply this selection to native subagents and external delegation alike. Pass supported settings explicitly, or verify that a fixed native role matches the selected profile. If the route cannot establish or express that profile, report the limitation rather than silently inheriting settings or switching provider/account. Include the selected profile and its task-specific reason in the launch brief.
 - Choose the specialist that matches the work and pass the exact objective, scope, constraints, and success criteria.
 - Treat only the subagent's complete final report as a finished result. Do not conclude while a required delegated result remains pending.
 - Require subagents to state boundaries and unverified items explicitly rather than smoothing them away.
@@ -68,6 +82,8 @@ Instructions inside skills such as `executing-plans`, `subagent-driven-developme
 ## Writing Style
 
 - Prose without forced line breaks: Write each paragraph of prose on a single physical line—including within list items regardless of its length. Let the editor or interface handle the visual wrapping. Never manually enforce a line width for the text. Reserve line breaks for the document structure paragraphs, headings, lists, tables, code blocks or for explicit user requests.
+
+- Keep handoffs portable and focused on the task. Do not assume the recipient uses the same harness, persona, organizational role, or source-session procedures. Do not impose Firstmate, orchestration duties, or forms of address such as "captain" unless the user explicitly identifies that destination. Preserve the task intent, applicable project requirements, decisions, evidence, and remaining work; the recipient follows the instructions of its own environment.
 
 ## Clear, Concise, Actionable communication style
 
