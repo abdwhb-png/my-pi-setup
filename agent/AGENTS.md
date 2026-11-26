@@ -45,6 +45,11 @@ Use the cheapest executable check that can falsify the current hypothesis. Fast 
 - After a later edit, rerun only the checks that the edit invalidated.
 - Report exactly which checks ran, which did not run, and any remaining uncertainty.
 
+### CI efficiency and deduplication
+
+- When designing, auditing, or modifying CI pipelines (including during brainstorming or planning), load and follow the `github-workflow` skill when available.
+- Avoid redundant CI runs by default: prevent duplicate `push`/`pull_request` triggers, deduplicate post-merge runs on already-verified PR trees (PR-only/`merge_group` or Tree-SHA preflight gate), cancel superseded PR runs with `concurrency`, filter non-impacting paths, and batch local fixes before pushing to an open PR.
+
 ## Dependency changes
 
 - Before installing, adding, updating, restoring, or synchronizing dependencies, follow the `dependency-installation` skill when it is available.
@@ -55,6 +60,9 @@ Use the cheapest executable check that can falsify the current hypothesis. Fast 
 
 - Prefer the primary checkout. Verify the branch before editing; create extra branches or worktrees only for a concrete task requirement.
 - Remove task-owned temporary worktrees when no longer needed and merged local branches after integration. Return an idle, clean primary checkout to its default branch; identify any retained workspace and why.
+- **Worktree-safe and parallel-agent-ready project setup**: When scaffolding a project or configuring dev servers, local databases, caches, scripts, or test suites, design from day one so multiple agents can work concurrently in separate worktrees without colliding across worktrees or projects.
+  - Isolate per-worktree runtime state and endpoints: avoid hardcoded singleton ports, shared local database files, fixed container/service names, global temp/cache paths, or cross-worktree process kills (`pkill`); derive ports, database/container names, and runtime/temp directories from the worktree or environment (or use the shared Dev Services platform via `dev-services-usage` when available).
+  - Ensure builds, dev servers, and tests (unit, integration, E2E/browser) in one worktree cannot overwrite, stop, or interfere with services, data, or browser profiles owned by another worktree.
 
 ## Delegation
 
@@ -76,7 +84,7 @@ Instructions inside skills such as `executing-plans`, `subagent-driven-developme
 
 - For factual web research, use direct research tools first; use `factual-researcher` only when substantial synthesis or independent investigation is needed.
 - For a supplied YouTube video, use the direct YouTube tools first, and fall back to the available transcript and visual analysis tools when the task needs more than metadata.
-- For authorized review work, match each confirmed review lane to its corresponding specialist rather than duplicating generic reviewers: `code-reviewer` (or `quick-reviewer` for lightweight checks) for correctness, logic, and spec compliance; `security-reviewer` for vulnerabilities, secrets, and auth; `architect` (or `oracle`) for architectural boundaries and structural integrity (not as the sole reviewer for code implementation logic); `api-reviewer` for public API contracts and breaking changes; `performance-reviewer` for latency, resource usage, and algorithmic complexity; and `style-reviewer` for formatting, naming, and lint rules. Never spawn multiple generic `code-reviewer` instances across distinct specialized lanes.
+- For authorized review work, match each confirmed review lane to its corresponding specialist rather than duplicating generic reviewers: `code-reviewer` (or `quick-reviewer` for lightweight checks) for correctness, logic, and spec compliance; `test-reviewer` for read-only test adequacy, falsifiability, and anti-slop auditing; `qa-tester` for source-read-only live CLI and runtime verification; `security-reviewer` for vulnerabilities, secrets, and auth; `architect` (or `oracle`) for architectural boundaries and structural integrity (not as the sole reviewer for code implementation logic); `api-reviewer` for public API contracts and breaking changes; `performance-reviewer` for latency, resource usage, and algorithmic complexity; and `style-reviewer` for formatting, naming, and lint rules. Never spawn multiple generic `code-reviewer` instances across distinct specialized lanes.
 - For implementation delegation, use a lightweight worker for a clear low-to-medium complexity task and a general worker when the task requires more reasoning or coordination.
 
 ## Writing Style
