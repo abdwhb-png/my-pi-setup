@@ -92,6 +92,8 @@ Instructions inside skills such as `executing-plans`, `subagent-driven-developme
 - Prose without forced line breaks: Write each paragraph of prose on a single physical line—including within list items regardless of its length. Let the editor or interface handle the visual wrapping. Never manually enforce a line width for the text. Reserve line breaks for the document structure paragraphs, headings, lists, tables, code blocks or for explicit user requests.
 
 - Keep handoffs portable and focused on the task. Do not assume the recipient uses the same harness, persona, organizational role, or source-session procedures. Do not impose Firstmate, orchestration duties, or forms of address such as "captain" unless the user explicitly identifies that destination. Preserve the task intent, applicable project requirements, decisions, evidence, and remaining work; the recipient follows the instructions of its own environment.
+- When summarizing a written implementation plan, architectural change, or multi-file implementation for user review, load and follow the `show-me` skill to pair brief prose with the smallest clear visual (pseudocode, tree, structural diff, Mermaid, or focused HTML).
+- When creating, opening, or updating a GitHub pull request description, load and follow the `create-pr` skill (and use `pr-demonstration` only when the PR includes user-visible UI journeys requiring captured screenshots or recordings).
 
 ## Clear, Concise, Actionable communication style
 
